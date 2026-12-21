@@ -35,6 +35,8 @@ import java.util.UUID;
  * Marcadores: dke.qte = progreso 0-100 mientras dura (-1 sin QTE); dke.qtr = ultimo resultado (1 exito, 2 fallo)
  * </pre>
  * Las funciones de exito/fallo se ejecutan como el jugador, en su posicion y su dimension (dke:none = nada).
+ * DPB mod 1.0.70: desde Java se usa QteSpec (acciones de Java, titulo, texto, color, cadenas, cancelacion); /dpbqte es una
+ * envoltura de QteSpec con funciones del jar.
  * Ejecutor: servidor (DragonPrimeBattle.onServerTick, /dpbqte). Forzar: /dpbqte play @s mash w 60 12 dke:none dke:none
  */
 public final class Qte {
@@ -49,7 +51,7 @@ public final class Qte {
     private static final class Session {
         int type, step, prog, target, left, total, flags, down;
         int[] keys;
-        ResourceLocation ok, fail;
+        QteSpec spec, head;
     }
 
     private static final Map<UUID, Session> ACTIVE = new HashMap<>();
@@ -69,19 +71,33 @@ public final class Qte {
         };
     }
 
-    // DPB mod 1.0.31: empieza (o reemplaza sin resultado) el QTE de un jugador / ejecutor: /dpbqte play / forzar: /dpbqte play @s press mouse.left 10 0 dke:none dke:none
+    // DPB mod 1.0.31: empieza el QTE de un jugador con funciones del jar / ejecutor: /dpbqte play / forzar: /dpbqte play @s press mouse.left 10 0 dke:none dke:none
     public static void start(ServerPlayer p, int type, int[] keys, int ticks, int target, ResourceLocation ok, ResourceLocation fail, int flags, boolean hard) {
+        QteSpec spec = QteSpec.raw(type, keys, ticks, target).fn(ok, fail);
+        spec.flags = flags; spec.hard = hard;
+        start(p, spec);
+    }
+
+    // DPB mod 1.0.70: empieza (o reemplaza sin resultado) el QTE de un jugador desde una receta / ejecutor: QteSpec.play / forzar: /dpbqte play
+    public static void start(ServerPlayer p, QteSpec spec) { start(p, spec, spec); }
+
+    private static void start(ServerPlayer p, QteSpec spec, QteSpec head) {
         Session s = new Session();
-        s.type = type; s.keys = keys; s.ok = ok; s.fail = fail; s.flags = flags;
-        if (hard && p.level().getDifficulty() == Difficulty.HARD) ticks = Math.max(1, ticks * 85 / 100);
+        s.spec = spec; s.head = head;
+        s.type = spec.type; s.keys = spec.keys; s.flags = spec.flags;
+        int ticks = spec.ticks;
+        if (spec.hard && p.level().getDifficulty() == Difficulty.HARD) ticks = Math.max(1, ticks * 85 / 100);
         s.left = s.total = ticks;
-        s.target = target > 0 ? target : switch (type) { case MASH -> 10; case HOLD -> 40; default -> 0; };
-        if (type == CHOICE) s.step = p.getRandom().nextInt(keys.length);
+        s.target = spec.target > 0 ? spec.target : switch (s.type) { case MASH -> 10; case HOLD -> 40; default -> 0; };
+        if (s.type == CHOICE) s.step = p.getRandom().nextInt(s.keys.length);
         ACTIVE.put(p.getUUID(), s);
-        freeze(p, (flags & F_FREEZE) != 0);
+        freeze(p, (s.flags & F_FREEZE) != 0);
         score(p, "dke.qte", 0);
         send(p, s, 1);
     }
+
+    // DPB mod 1.0.70: si el jugador tiene un QTE en curso / ejecutor: codigo Java / forzar: /dpbqte play
+    public static boolean active(ServerPlayer p) { return ACTIVE.containsKey(p.getUUID()); }
 
     // DPB mod 1.0.31: corta el QTE de un jugador; runFail = ejecuta su funcion de fallo / ejecutor: /dpbqte stop / forzar: /dpbqte stop @s
     public static boolean stop(ServerPlayer p, boolean runFail) {
@@ -131,6 +147,7 @@ public final class Qte {
             if (s == null) continue;
             ServerPlayer p = server.getPlayerList().getPlayer(id);
             if (p == null || p.isRemoved() || !p.isAlive()) { ACTIVE.remove(id); if (p != null) freeze(p, false); continue; }
+            if ((s.spec.cancel != null && s.spec.cancel.test(p)) || (s.head.cancel != null && s.head.cancel.test(p))) { stop(p, false); continue; }   // 1.0.70: el cancelIf de la cabeza vale para toda la cadena
             if (s.type == HOLD) {
                 boolean held = false;
                 for (int k : s.keys) if ((s.down & (1 << k)) != 0) held = true;
@@ -140,6 +157,7 @@ public final class Qte {
             if (--s.left <= 0) { finish(p, s, false); continue; }
             score(p, "dke.qte", progress(s));
             send(p, s, 1);
+            if (s.spec.onTick != null) s.spec.onTick.accept(p, progress(s));
         }
     }
 
@@ -151,21 +169,25 @@ public final class Qte {
         };
     }
 
+    // DPB mod 1.0.70: acaba el QTE: con cadena, al acertar pasa al siguiente; el ok de la cabeza solo al acabar el ultimo, el fail
+    // en cuanto falla uno (cada eslabon puede tener ademas los suyos) / ejecutor: Qte.input/tick / forzar: QteSpec.then
     private static void finish(ServerPlayer p, Session s, boolean ok) {
         ACTIVE.remove(p.getUUID());
         freeze(p, false);
         if (ok) s.prog = s.target;
+        send(p, s, ok ? 2 : 3);
+        java.util.function.Consumer<ServerPlayer> own = ok ? s.spec.ok : s.spec.fail;
+        if (s.spec != s.head && own != null) own.accept(p);
+        if (ok && s.spec.next != null) { start(p, s.spec.next, s.head); return; }
         score(p, "dke.qte", -1);
         score(p, "dke.qtr", ok ? 1 : 2);
-        send(p, s, ok ? 2 : 3);
-        ResourceLocation fn = ok ? s.ok : s.fail;
-        MinecraftServer server = p.getServer();
-        if (server == null || fn == null || fn.getPath().equals("none")) return;
-        server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(4).withSuppressedOutput(), "function " + fn);
+        java.util.function.Consumer<ServerPlayer> end = ok ? s.head.ok : s.head.fail;
+        if (end != null) end.accept(p);
     }
 
     private static void send(ServerPlayer p, Session s, int state) {
-        PacketDistributor.sendToPlayer(p, new QtePayload(state, s.type, s.keys, s.step, s.prog, s.target, s.left, s.total, s.flags));
+        PacketDistributor.sendToPlayer(p, new QtePayload(state, s.type, s.keys, s.step, s.prog, s.target, s.left, s.total, s.flags,
+                s.spec.title, s.spec.hint, s.spec.color));
     }
 
     private static void freeze(ServerPlayer p, boolean on) {

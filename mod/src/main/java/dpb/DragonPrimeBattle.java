@@ -56,6 +56,7 @@ public final class DragonPrimeBattle {
         NeoForge.EVENT_BUS.addListener(DragonPrimeBattle::onJoin);
         NeoForge.EVENT_BUS.addListener(dpb.island.RaidChest::onJoin);   // 1.0.13
         NeoForge.EVENT_BUS.addListener(DragonPrimeBattle::onServerTick);
+        NeoForge.EVENT_BUS.addListener(dpb.qte.EnderBladeQte::onInteract);   // DPB mod 1.0.70: clic derecho al hacha de ENDER BLADE
         NeoForge.EVENT_BUS.addListener(DragonPrimeBattle::onNaturalSpawn);
         NeoForge.EVENT_BUS.addListener(DragonPrimeBattle::onEffect);
         NeoForge.EVENT_BUS.addListener(dpb.ai.dragon.FinalRoar::onFall);   // 1.0.2g: sin dano de caida tras el empujon del Final Roar
@@ -215,6 +216,7 @@ public final class DragonPrimeBattle {
         MinecraftServer server = e.getServer();
         ServerLevel end = server.getLevel(Level.END);
         dpb.qte.Qte.tick(server);   // DPB mod 1.0.31: QTE propio (en cualquier dimension)
+        dpb.qte.EnderBladeQte.tick(server);   // DPB mod 1.0.70: QTE de ENDER BLADE en Java
         dpb.command.SkipTo.tick(server);   // DPB mod 1.0.53: /dpb goto
         dpb.command.IntroTrace.tick(server);   // DPB mod 1.0.54: traza de la invocacion en el log
         if (end == null) return;

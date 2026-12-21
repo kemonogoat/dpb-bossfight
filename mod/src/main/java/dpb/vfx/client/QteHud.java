@@ -23,6 +23,7 @@ import org.lwjgl.glfw.GLFW;
  * pide el QTE se consumen (no pegan ni usan objetos). Dibuja en el centro-abajo: titulo, teclas (pulsan al tocarlas; en
  * secuencia las hechas en verde y la actual brillando; hold se llena), contador de mash, barra de tiempo y el resultado
  * (verde que crece / rojo que tiembla) con sonidos propios.
+ * DPB mod 1.0.70: titulo, texto bajo la barra (hint) y color propios de QteSpec.
  * Ejecutor: cliente. Forzar: /dpbqte play @s mash w 60 12 dke:none dke:none
  */
 public final class QteHud {
@@ -123,7 +124,7 @@ public final class QteHud {
         if (m != down) { down = m; PacketDistributor.sendToServer(new QteKeyPayload(m, -1)); }
     }
 
-    // DPB mod 1.0.31: dibujo del QTE / ejecutor: cliente (RenderGuiEvent.Post) / forzar: /dpbqte play
+    // DPB mod 1.0.70: dibujo del QTE (+ titulo/hint/color de QteSpec) / ejecutor: cliente (RenderGuiEvent.Post) / forzar: /dpbqte play
     private static void onGui(RenderGuiEvent.Post e) {
         if (cur == null || (state != 1 && resultT <= 0)) return;
         Minecraft mc = Minecraft.getInstance();
@@ -146,8 +147,9 @@ public final class QteHud {
         if (state == 2) { float s = 1f + 0.35f * rk; g.pose().scale(s, s, 1); }
 
         // titulo
-        String title = state == 2 ? "¡BIEN!" : state == 3 ? "¡FALLO!" : TITLE[Math.min(type, TITLE.length - 1)];
-        int tc = state == 2 ? 0x5CFF7A : state == 3 ? 0xFF4A4A : 0xE6D2FF;
+        boolean own = cur.title() != null && !cur.title().isEmpty();
+        String title = state == 2 ? "¡BIEN!" : state == 3 ? "¡FALLO!" : own ? cur.title() : TITLE[Math.min(type, TITLE.length - 1)];
+        int tc = state == 2 ? 0x5CFF7A : state == 3 ? 0xFF4A4A : cur.color() >= 0 ? cur.color() : 0xE6D2FF;
         g.pose().pushPose();
         g.pose().scale(1.5f, 1.5f, 1);
         g.drawCenteredString(mc.font, title, 0, -30, (alpha << 24) | tc);
@@ -167,7 +169,7 @@ public final class QteHud {
             else if (type == Qte.SEQUENCE && i < cur.step()) { border = 0x5CFF7A; fill = 0xC0164A22; }
             else if (type == Qte.SEQUENCE && i > cur.step()) border = 0x6A5A80;
             else if (type == Qte.MASH && keys.length > 1 && i != cur.step() % keys.length) border = 0x6A5A80;
-            else border = lerp(0xB04CFF, 0xFFD23C, pulse);
+            else border = lerp(cur.color() >= 0 ? cur.color() : 0xB04CFF, 0xFFD23C, pulse);
             int a = alpha << 24;
             g.fill(x, dy, x + w, h + dy, (Math.min(alpha, fill >>> 24) << 24) | (fill & 0xFFFFFF));
             if (type == Qte.HOLD && cur.target() > 0) {   // relleno de hold desde abajo
@@ -194,6 +196,8 @@ public final class QteHud {
             if (f < 0.25f && (int) (time * 0.5) % 2 == 0) col = 0xFFFFFF;
             int fw = (int) (bw * f);
             g.fill(-fw / 2, by, fw / 2, by + 2, 0xFF000000 | col);
+            if (cur.hint() != null && !cur.hint().isEmpty())
+                g.drawCenteredString(mc.font, cur.hint(), 0, by + 8, (alpha << 24) | 0xC8C0D8);
         }
         g.pose().popPose();
     }

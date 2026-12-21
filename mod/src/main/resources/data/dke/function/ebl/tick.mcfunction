@@ -1,13 +1,9 @@
 # DPB mod 1.0.69: parte de ENDER BLADE (Prime)
+# DPB mod 1.0.70: el QTE del hacha (antes ebl/q_tick) va en Java (dpb.qte.EnderBladeQte.tick) / ejecutor: global / forzar: /dpb attack ender
 # ENDER BLADE (v124). Llamada cada tick desde dke:p2/tick. Interruptor: $p2ebl dke.compat (1 = activo). Espera inicial $ecd, luego $epm milesimas por tick con el dragon quieto (bosstime 219..220).
 execute if entity @e[type=minecraft:item_display,tag=dke.ebl.d,limit=1] run function dke:ebl/dtick
 # Ultimate v143: hachas voladoras del QTE (dke.ebx). Ejecutor: global. Forzar: /function dke:force/ender_blade
 execute if entity @e[type=minecraft:item_display,tag=dke.ebx,limit=1] run function dke:ebl/x_tick
-# Ultimate v148: QTE del hacha clavada (dke.ebqx = hachas del QTE, dke.ebq.p = jugador en el QTE). Ejecutor: global. Forzar: /function dke:force/ender_blade
-scoreboard players set $qa dke.ebx 0
-execute if entity @e[type=minecraft:item_display,tag=dke.ebqx,limit=1] run scoreboard players set $qa dke.ebx 1
-execute if entity @a[tag=dke.ebq.p,limit=1] run scoreboard players set $qa dke.ebx 1
-execute if score $qa dke.ebx matches 1 run function dke:ebl/q_tick
 # Ultimate v145: animacion de espadas bloqueadas (dke.ebl.sb). Ejecutor: global. Forzar: /function dke:force/ender_blade
 execute as @e[type=minecraft:item_display,tag=dke.ebl.sb] at @s run function dke:ebl/sb_one
 execute unless score $ecd dke.ebl matches 0.. run scoreboard players set $ecd dke.ebl 200

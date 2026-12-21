@@ -4,7 +4,7 @@ Generado por `tools/gen_docs.py` (no editar a mano: se rehace en cada version).
 Las rutas sin espacio de nombres son de `dke:`. "Llamada por" incluye `schedule`, etiquetas,
 logros y Java. La descripcion es el primer comentario de cada archivo (la mas reciente primero).
 
-Total: 2824 funciones en 77 carpetas; 2577 alcanzables cada tick desde `gate/tick`.
+Total: 2813 funciones en 77 carpetas; 2561 alcanzables cada tick desde `gate/tick`.
 
 ## Carpetas
 
@@ -20,7 +20,7 @@ Total: 2824 funciones en 77 carpetas; 2577 alcanzables cada tick desde `gate/tic
 - [`dke:ds`](#dkeds) (34)
 - [`dke:dv`](#dkedv) (1)
 - [`dke:dvx`](#dkedvx) (18)
-- [`dke:ebl`](#dkeebl) (147)
+- [`dke:ebl`](#dkeebl) (136)
 - [`dke:ebt`](#dkeebt) (1)
 - [`dke:edh`](#dkeedh) (53)
 - [`dke:(raiz)`](#dkeraiz) (10)
@@ -2012,6 +2012,7 @@ Total: 2824 funciones en 77 carpetas; 2577 alcanzables cada tick desde `gate/tic
   - llama: `ebl/axe_s`, `p2/hwave_g`
 - **`ebl/axe_s`**: [parte de ENDER BLADE (Prime)] el hacha clavada queda en C con la misma orientacion (giro) con que la lanzo el dragon: copia el giro del hacha lanzada (dke.ebl.ath, mismo dke.ebl); la cabeza va en C por translation, asi C = posicion del hacha. Ejecutor: marcador C. Forzar: /function dke:force/ender_blade
   - llamada por: `ebl/axe_hit`
+  - ganchos: `dpbhook ebq`
 - **`ebl/axe_t`**: [parte de ENDER BLADE (Prime)] colores complementarios (morado -> 00E5FF, blanco -> FF7A1A; kit/tools/gen_colors.py). Ejecutor: el de siempre. Forzar: el ataque de esta carpeta
   - llamada por: `ebl/axe_a`
   - ganchos: `dpbhook dget`, `dpbvfx shape`
@@ -2092,55 +2093,23 @@ Total: 2824 funciones en 77 carpetas; 2577 alcanzables cada tick desde `gate/tic
 - **`ebl/mk`**: [parte de ENDER BLADE (Prime)] v112: ejecutor = un jugador (en su posicion). Crea su marcador C y los enlaza con el mismo id.
   - llamada por: `ebl/start`
 - **`ebl/parry_fx`**: [parte de ENDER BLADE (Prime)] colores complementarios (morado -> 00E5FF, blanco -> FF7A1A; kit/tools/gen_colors.py). Ejecutor: el de siempre. Forzar: el ataque de esta carpeta
-  - llamada por: `ebl/q_s_ok`, `ebl/run`, `ebl/x_slash`
+  - llamada por: `ebl/run`, `ebl/x_slash`
   - ganchos: `dpbvfx puff`, `dpbvfx shape`
-- **`ebl/q_axe`**: [parte de ENDER BLADE (Prime)] particulas vanilla cambiadas por VFX del mod (dpbvfx shape/puff, mismos puntos, dispersion y cantidad). Ejecutor: el de siempre. Forzar: el ataque de esta carpeta
-  - llamada por: `ebl/q_tick`
-  - llama: `ebl/q_click`, `ebl/q_rm`
+- **`ebl/q_axe`**: solo el parpadeo (brillo y texto rojo/blanco); la cuenta, la vida y el clic estan en Java (dpb.qte.EnderBladeQte), que la llama cada 4 ticks / ejecutor: hacha dke.ebq / forzar: /dpb attack ender
+  - llamada por: Java EnderBladeQte
   - ganchos: `dpbvfx shape`
-- **`ebl/q_chk`**: [parte de ENDER BLADE (Prime)] seguridad: si el jugador del QTE ya no tiene hacha enlazada (clavada o voladora), se le quita la inmunidad (ebl/q_done). Ejecutor: jugador con dke.ebq.p. Forzar: /function dke:force/ender_blade, dejar que el hacha se clave y acercarse
-  - llamada por: `ebl/q_tick`
-  - llama: `ebl/q_done`
-- **`ebl/q_click`**: [parte de ENDER BLADE (Prime)] clic derecho en el hacha clavada: el jugador que hizo clic (on target), si no esta ya en un QTE, lo empieza (ebl/q_engage). Ejecutor: interaction dke.ebq.int (el hacha lleva dke.ebq.cur). Forzar: /function dke:force/ender_blade y clic derecho al hacha
-  - llamada por: `ebl/q_axe`
-  - llama: `ebl/q_engage`
 - **`ebl/q_done`**: [parte de ENDER BLADE (Prime)] tambien borra la cuenta de 4 s. Ejecutor: jugador. Forzar: /function dke:ebl/q_done
-  - llamada por: `ebl/q_chk`, `ebl/q_pen`, `ebl/x_break`, `ebl/x_cut`, `ebl/x_hit`, `ebl/x_land`
-- **`ebl/q_engage`**: [parte de ENDER BLADE (Prime)] QTE propio del mod (/dpbqte) en vez de qte_engine; W 12 veces en 60 ticks (3 s), quieto mientras dura (freeze). Ejecutor: el de siempre. Forzar: /function dke:force/ender_blade
-  - llamada por: `ebl/q_click`
-  - llama: `ebl/q_w_ok`, `ebl/q_w_retry`
-  - ganchos: `dpbqte play`
-- **`ebl/q_fail`**: [parte de ENDER BLADE (Prime)] QTE de ENDER BLADE fallado o tiempo agotado: no pasa nada extra (el tajo/hacha sigue su curso normal). Ejecutor: jugador (lo llama el mod). Forzar: /function dke:ebl/q_fail
-  - llamada por: `ebl/x_q`, `ebl/x_sq`
+  - llamada por: Java EnderBladeQte, `ebl/q_pen`, `ebl/x_break`, `ebl/x_cut`, `ebl/x_hit`, `ebl/x_land`
+- **`ebl/q_gone`**: hacha clavada que nadie uso: humo y se borra con su texto e interaccion / ejecutor: hacha dke.ebq (dpb.qte.EnderBladeQte) / forzar: /dpb attack ender y no tocar el hacha
+  - llamada por: Java EnderBladeQte
+  - llama: `ebl/q_rm`
+  - ganchos: `dpbvfx shape`
 - **`ebl/q_pen`**: [parte de ENDER BLADE (Prime)] colores complementarios (morado -> 00E5FF, blanco -> FF7A1A; kit/tools/gen_colors.py). Ejecutor: el de siempre. Forzar: el ataque de esta carpeta
-  - llamada por: `ebl/q_wtime`
+  - llamada por: Java EnderBladeQte
   - llama: `ebl/q_done`, `ebl/q_rm`, `ebl/sword_l`
   - ganchos: `dpbvfx puff`, `dpbvfx shape`
 - **`ebl/q_rm`**: [parte de ENDER BLADE (Prime)] borra el hacha clavada con su texto y su interaccion (mismo dke.ebqi). Ejecutor: item_display dke.ebq. Forzar: /function dke:ebl/q_rm como el hacha
-  - llamada por: `ebl/q_axe`, `ebl/q_pen`
-- **`ebl/q_s2_ok`**: [parte de ENDER BLADE (Prime)] tajo sorpresa bloqueado (QTE dke_ebl_s): el tajo no hace dano y luego se puede lanzar el hacha. Ejecutor: jugador (lo llama el mod via ebl/q_s_ok). Forzar: /function dke:force/ender_blade, dejar que el hacha se clave y acercarse
-  - llamada por: `ebl/q_s_ok`
-- **`ebl/q_s_ok`**: [parte de ENDER BLADE (Prime)] QTE de espada superado: el tajo que viene no le hace dano (tag dke.ebl.b1/b2/b3 segun $t) y suma 1 bloqueo (dke.eblq). Ejecutor: jugador (lo llama el mod). Forzar: /function dke:ebl/q_s_ok durante el ataque
-  - llamada por: `ebl/x_sq`
-  - llama: `ebl/parry_fx`, `ebl/q_s2_ok`
-- **`ebl/q_t_ok`**: [parte de ENDER BLADE (Prime)] QTE de lanzar superado: su hacha sale desde sus ojos hacia donde mira (ebl/x_throw). Enlace por dke.ebqi. Ejecutor: jugador (lo llama el mod). Forzar: /function dke:force/ender_blade, dejar que el hacha se clave y acercarse
-  - llamada por: `ebl/x_q`
-  - llama: `ebl/x_throw`
-- **`ebl/q_tick`**: [parte de ENDER BLADE (Prime)] cuenta de 4 s para sacar el hacha (ebl/q_wtime). Ejecutor: global. Forzar: /function dke:force/ender_blade y clic derecho al hacha
-  - llamada por: `ebl/tick`
-  - llama: `ebl/q_axe`, `ebl/q_chk`, `ebl/q_wt`, `ebl/q_wtime`
-- **`ebl/q_w_ok`**: [parte de ENDER BLADE (Prime)] el hacha clavada ya esta en C (sin desfase -3,75 -4,74). Ejecutor: ver abajo. Forzar: /function dke:force/ender_blade
-  - llamada por: `ebl/q_engage`, `ebl/q_wt`
-  - llama: `ebl/x_start`
-- **`ebl/q_w_retry`**: [parte de ENDER BLADE (Prime)] se acabo el tiempo de la W: vuelve a empezar a los 3 ticks (ebl/q_wt), sin castigo. Ejecutor: jugador (lo llama el mod). Forzar: /function dke:force/ender_blade, dejar que el hacha se clave y acercarse
-  - llamada por: `ebl/q_engage`, `ebl/q_wt`
-- **`ebl/q_wt`**: [parte de ENDER BLADE (Prime)] QTE propio del mod (/dpbqte) en vez de qte_engine; reintento: W 12 veces en 60 ticks, quieto (freeze). Ejecutor: el de siempre. Forzar: /function dke:force/ender_blade
-  - llamada por: `ebl/q_tick`
-  - llama: `ebl/q_w_ok`, `ebl/q_w_retry`
-  - ganchos: `dpbqte play`
-- **`ebl/q_wtime`**: [parte de ENDER BLADE (Prime)] resta 1 tick a la cuenta de 4 s del jugador; al llegar a 0 sin sacar el hacha: castigo (ebl/q_pen). Ejecutor: jugador con dke.ebq.p y dke.ebqw. Forzar: /scoreboard players set @s dke.ebqw 1 durante la W
-  - llamada por: `ebl/q_tick`
-  - llama: `ebl/q_pen`
+  - llamada por: Java EnderBladeQte, `ebl/q_gone`, `ebl/q_pen`
 - **`ebl/ring_0`**: [parte de ENDER BLADE (Prime)] colores complementarios (morado -> 00E5FF, blanco -> FF7A1A; kit/tools/gen_colors.py). Ejecutor: el de siempre. Forzar: el ataque de esta carpeta
   - llamada por: `ebl/run`, `rpr/mark_m (macro)`
   - ganchos: `dpbvfx shape`
@@ -2288,9 +2257,9 @@ Total: 2824 funciones en 77 carpetas; 2577 alcanzables cada tick desde `gate/tic
   - llamada por: `ebl/q_pen`, `ebl/run`, `ebl/x_cut`, `rpr/slash`
 - **`ebl/sword_r`**: [parte de ENDER BLADE (Prime)] borra la espada que crecia girando (dke.ebl.sg) al aparecer la espada del corte. Ejecutor: marcador C o jugador en ~ ~1 ~. Forzar: /function dke:force/ender_blade
   - llamada por: `ebl/run`, `rpr/slash`
-- **`ebl/tick`**: [parte de ENDER BLADE (Prime)] ENDER BLADE (v124). Llamada cada tick desde dke:p2/tick. Interruptor: $p2ebl dke.compat (1 = activo). Espera inicial $ecd, luego $epm milesimas por tick con el dragon quieto (bosstime 219..220).
+- **`ebl/tick`**: [parte de ENDER BLADE (Prime)] el QTE del hacha (antes ebl/q_tick) va en Java (dpb.qte.EnderBladeQte.tick) / ejecutor: global / forzar: /dpb attack ender
   - llamada por: `p2/tick`
-  - llama: `ebl/dtick`, `ebl/end`, `ebl/q_tick`, `ebl/roll`, `ebl/run`, `ebl/sb_one`, `ebl/unmark`, `ebl/x_tick`
+  - llama: `ebl/dtick`, `ebl/end`, `ebl/roll`, `ebl/run`, `ebl/sb_one`, `ebl/unmark`, `ebl/x_tick`
 - **`ebl/tr_l_0`**: [parte de ENDER BLADE (Prime)] particulas vanilla cambiadas por VFX del mod (dpbvfx shape/puff, mismos puntos, dispersion y cantidad). Ejecutor: el de siempre. Forzar: el ataque de esta carpeta
   - llamada por: `ebl/run`, `rpr/trail_m (macro)`
   - ganchos: `dpbvfx shape`
@@ -2384,8 +2353,7 @@ Total: 2824 funciones en 77 carpetas; 2577 alcanzables cada tick desde `gate/tic
   - ganchos: `dpbvfx shape`
 - **`ebl/x_q`**: [parte de ENDER BLADE (Prime)] QTE propio del mod (/dpbqte) en vez de qte_engine; clic izquierdo 10 ticks (0,5 s) para lanzar el hacha. Ejecutor: el de siempre. Forzar: /function dke:force/ender_blade
   - llamada por: `ebl/x_one`
-  - llama: `ebl/q_fail`, `ebl/q_t_ok`
-  - ganchos: `dpbqte play`
+  - ganchos: `dpbhook ebq`
 - **`ebl/x_sgt`**: [parte de ENDER BLADE (Prime)] espada del tajo sorpresa crece girando junto al dueno (ticks 9..17 del hacha). Ejecutor: hacha dke.ebx. Forzar: /function dke:force/ender_blade
   - llamada por: `ebl/x_one`
   - llama: `ebl/sg_tick`
@@ -2394,10 +2362,10 @@ Total: 2824 funciones en 77 carpetas; 2577 alcanzables cada tick desde `gate/tic
   - llama: `ebl/blk_l`, `ebl/parry_fx`, `ebl/x_cut`
 - **`ebl/x_sq`**: [parte de ENDER BLADE (Prime)] QTE propio del mod (/dpbqte) en vez de qte_engine; clic izquierdo 10 ticks (0,5 s) para el tajo sorpresa. Ejecutor: el de siempre. Forzar: /function dke:force/ender_blade
   - llamada por: `ebl/x_one`
-  - llama: `ebl/q_fail`, `ebl/q_s_ok`, `ebl/sg_l`
-  - ganchos: `dpbqte play`
+  - llama: `ebl/sg_l`
+  - ganchos: `dpbhook ebq`
 - **`ebl/x_start`**: [parte de ENDER BLADE (Prime)] colores complementarios (morado -> 00E5FF, blanco -> FF7A1A; kit/tools/gen_colors.py). Ejecutor: el de siempre. Forzar: el ataque de esta carpeta
-  - llamada por: `ebl/q_w_ok`, `ebl/run`
+  - llamada por: Java EnderBladeQte, `ebl/run`
   - ganchos: `dpbvfx shape`
 - **`ebl/x_step`**: [parte de ENDER BLADE (Prime)] colores complementarios (morado -> 00E5FF, blanco -> FF7A1A; kit/tools/gen_colors.py). Ejecutor: el de siempre. Forzar: el ataque de esta carpeta
   - llamada por: `ebl/x_fly`
@@ -2407,7 +2375,7 @@ Total: 2824 funciones en 77 carpetas; 2577 alcanzables cada tick desde `gate/tic
   - llamada por: `ebl/x_one`
   - ganchos: `dpbvfx shape`
 - **`ebl/x_throw`**: [parte de ENDER BLADE (Prime)] teleport_duration 1. Ejecutor: hacha. Forzar: /function dke:ebl/q_t_ok
-  - llamada por: `ebl/q_t_ok`
+  - llamada por: Java EnderBladeQte
 - **`ebl/x_tick`**: [parte de ENDER BLADE (Prime)] hachas voladoras de ENDER BLADE (dke.ebx). Llamada cada tick desde ebl/tick solo si existe alguna. Ejecutor: cualquiera. Forzar: /function dke:ebl/x_tick
   - llamada por: `ebl/tick`
   - llama: `ebl/x_one`

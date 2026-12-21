@@ -596,22 +596,44 @@ El agua del End (estanques del jardin) es morada.
 
 ## dpb.qte
 
+### EnderBladeQte
+
+DPB mod 1.0.70: logica del QTE de ENDER BLADE en Java (antes ebl/q_tick, q_click, q_engage, q_wtime, q_wt, q_w_ok, q_w_retry, q_chk, q_s_ok, q_t_ok y las llamadas a /dpbqte de x_sq y x_q). Las funciones siguen haciendo la coreografia (hacha, espadas, golpes, castigo q_pen, limpieza q_done/q_rm) y el enlace jugador-hacha sigue en dke.ebqi y los tags dke.ebq.*. <pre> hacha clavada (dke.ebq, ebl/axe_s -> /dpbhook ebq axe): parpadea (ebl/q_axe), vive 140 ticks sin usar / 600 en uso clic derecho en su interaccion (dke.ebq.int) -> engage: 80 ticks para sacarla; QTE MASH W 12 en 60 ticks (freeze); fallo = reintento a los 3 ticks; se acaba el tiempo = ebl/q_pen; acierto = ebl/x_start (hacha voladora dke.ebx) tajo sorpresa (ebl/x_sq -> /dpbhook ebq slash): PRESS clic izquierdo 10 ticks -> tag dke.ebq.b (bloquea el tajo) lanzar el hacha (ebl/x_q -> /dpbhook ebq throw, solo con dke.ebq.b): PRESS clic izquierdo 10 ticks -> ebl/x_throw sin hacha (dke.ebqx) con su id -> ebl/q_done; $qte dke.compat 0 = sin QTE (aciertos automaticos donde los habia) </pre> Para cambiar los QTE: las recetas estan en mashSpec / slashSpec / throwSpec (QteSpec). Ejecutor: servidor (DragonPrimeBattle.onServerTick, onInteract y /dpbhook ebq). Forzar: /dpb attack ender
+
+- `mashSpec`: DPB mod 1.0.70: QTE para sacar el hacha / ejecutor: engage y reintento / forzar: /dpb attack ender + clic derecho al hacha
+- `slashSpec`: DPB mod 1.0.70: QTE del tajo sorpresa / ejecutor: slash / forzar: /dpb attack ender
+- `throwSpec`: DPB mod 1.0.70: QTE para lanzar el hacha / ejecutor: throwAxe / forzar: /dpb attack ender
+- `axe`: DPB mod 1.0.70: apunta una hacha clavada nueva / ejecutor: ebl/axe_s (/dpbhook ebq axe, como el hacha) / forzar: /dpb attack ender
+- `slash`: DPB mod 1.0.70: tajo sorpresa: QTE a los jugadores enlazados con esta hacha voladora / ejecutor: ebl/x_sq (/dpbhook ebq slash, como el hacha dke.ebx) / forzar: /dpb attack ender
+- `throwAxe`: DPB mod 1.0.70: QTE de lanzar a los jugadores enlazados que bloquearon / ejecutor: ebl/x_q (/dpbhook ebq throw, como el hacha dke.ebx) / forzar: /dpb attack ender
+- `onInteract`: DPB mod 1.0.70: clic derecho a la interaccion de un hacha clavada = empieza el duelo / ejecutor: NeoForge (EntityInteract) / forzar: /dpb attack ender + clic derecho al hacha
+- `tick`: DPB mod 1.0.70: cada tick: hachas clavadas, ventanas, reintentos y duelos sin hacha / ejecutor: DragonPrimeBattle.onServerTick / forzar: /dpb attack ender
+- `engage`: DPB mod 1.0.70: empieza el duelo con un hacha (antes ebl/q_engage) / ejecutor: onInteract / forzar: clic derecho al hacha
+- `pulled`: DPB mod 1.0.70: hacha sacada: ebl/x_start como el hacha clavada (antes ebl/q_w_ok) / ejecutor: mashSpec / forzar: acertar el QTE
+- `retry`: DPB mod 1.0.70: QTE fallado: otro a los 3 ticks (antes ebl/q_w_retry) / ejecutor: mashSpec / forzar: fallar el QTE
+- `thrown`: DPB mod 1.0.70: lanza las hachas voladoras de este jugador (antes ebl/q_t_ok) / ejecutor: throwSpec / forzar: acertar el QTE
+- `fn`: ejecuta una funcion como 'as' en la posicion de 'at'
+
 ### Qte
 
-DPB mod 1.0.31: QTE propio del mod (sustituye a qte_engine). El servidor lleva una sesion por jugador y decide el resultado; el cliente solo manda teclas (QteKeyPayload) y dibuja el estado (QtePayload -> vfx.client.QteHud). <pre> Tipos: press pulsar una de las teclas antes de que se acabe el tiempo mash pulsar target veces (con 2+ teclas, alternandolas en orden) hold mantener target ticks (al soltar el progreso baja 1 por tick) sequence pulsar las teclas en orden; otra tecla de la lista = fallo choice se elige al azar una de las teclas; esa = exito, otra de la lista = fallo Teclas: w a s d space shift mouse.left mouse.right (segun los controles del jugador) Opciones: freeze (no se mueve ni salta), protect (sin dano, salvo /kill), hard (tiempo x0,85 en dificil), strict (press/mash: tecla de otro QTE de la lista = fallo) Marcadores: dke.qte = progreso 0-100 mientras dura (-1 sin QTE); dke.qtr = ultimo resultado (1 exito, 2 fallo) </pre> Las funciones de exito/fallo se ejecutan como el jugador, en su posicion y su dimension (dke:none = nada). Ejecutor: servidor (DragonPrimeBattle.onServerTick, /dpbqte). Forzar: /dpbqte play @s mash w 60 12 dke:none dke:none
+DPB mod 1.0.31: QTE propio del mod (sustituye a qte_engine). El servidor lleva una sesion por jugador y decide el resultado; el cliente solo manda teclas (QteKeyPayload) y dibuja el estado (QtePayload -> vfx.client.QteHud). <pre> Tipos: press pulsar una de las teclas antes de que se acabe el tiempo mash pulsar target veces (con 2+ teclas, alternandolas en orden) hold mantener target ticks (al soltar el progreso baja 1 por tick) sequence pulsar las teclas en orden; otra tecla de la lista = fallo choice se elige al azar una de las teclas; esa = exito, otra de la lista = fallo Teclas: w a s d space shift mouse.left mouse.right (segun los controles del jugador) Opciones: freeze (no se mueve ni salta), protect (sin dano, salvo /kill), hard (tiempo x0,85 en dificil), strict (press/mash: tecla de otro QTE de la lista = fallo) Marcadores: dke.qte = progreso 0-100 mientras dura (-1 sin QTE); dke.qtr = ultimo resultado (1 exito, 2 fallo) </pre> Las funciones de exito/fallo se ejecutan como el jugador, en su posicion y su dimension (dke:none = nada). DPB mod 1.0.70: desde Java se usa QteSpec (acciones de Java, titulo, texto, color, cadenas, cancelacion); /dpbqte es una envoltura de QteSpec con funciones del jar. Ejecutor: servidor (DragonPrimeBattle.onServerTick, /dpbqte). Forzar: /dpbqte play @s mash w 60 12 dke:none dke:none
 
 - `key`: DPB mod 1.0.31: indice de una tecla por su nombre (con alias) o -1 / ejecutor: /dpbqte / forzar: -
-- `start`: DPB mod 1.0.31: empieza (o reemplaza sin resultado) el QTE de un jugador / ejecutor: /dpbqte play / forzar: /dpbqte play @s press mouse.left 10 0 dke:none dke:none
+- `start`: DPB mod 1.0.31: empieza el QTE de un jugador con funciones del jar / ejecutor: /dpbqte play / forzar: /dpbqte play @s press mouse.left 10 0 dke:none dke:none
+- `start`: DPB mod 1.0.70: empieza (o reemplaza sin resultado) el QTE de un jugador desde una receta / ejecutor: QteSpec.play / forzar: /dpbqte play
+- `active`: DPB mod 1.0.70: si el jugador tiene un QTE en curso / ejecutor: codigo Java / forzar: /dpbqte play
 - `stop`: DPB mod 1.0.31: corta el QTE de un jugador; runFail = ejecuta su funcion de fallo / ejecutor: /dpbqte stop / forzar: /dpbqte stop @s
 - `protects`: DPB mod 1.0.31: si el jugador esta protegido por su QTE (opcion protect) / ejecutor: DragonPrimeBattle.onDamage / forzar: QTE con protect
 - `input`: DPB mod 1.0.31: tecla del cliente: aplica la regla del tipo / ejecutor: servidor (QteKeyPayload) / forzar: pulsar durante un QTE
 - `tick`: DPB mod 1.0.31: cada tick: tiempo, HOLD, progreso y paquete al cliente; jugador desconectado = se borra / ejecutor: servidor (DragonPrimeBattle.onServerTick) / forzar: /dpbqte play
+- `finish`: DPB mod 1.0.70: acaba el QTE: con cadena, al acertar pasa al siguiente; el ok de la cabeza solo al acabar el ultimo, el fail en cuanto falla uno (cada eslabon puede tener ademas los suyos) / ejecutor: Qte.input/tick / forzar: QteSpec.then
 
 ### QteCommand
 
-DPB mod 1.0.31: /dpbqte (QTE propio, ver Qte para tipos, teclas y opciones). <pre> /dpbqte play &lt;jugadores&gt; &lt;tipo&gt; &lt;teclas&gt; &lt;ticks&gt; &lt;objetivo&gt; &lt;funcion_exito&gt; &lt;funcion_fallo&gt; [opciones] teclas: una ("w", mouse.left) o varias entre comillas o con + ("w,a,s,d" / w+a+s+d) objetivo: pulsaciones (mash) o ticks (hold); 0 = por defecto (10 / 40); en los demas tipos no se usa funciones: id de funcion o dke:none; opciones: freeze protect hard strict (separadas por espacios o comas) /dpbqte stop &lt;jugadores&gt; [fail] corta el QTE (con fail ejecuta la funcion de fallo) </pre> Ejecutor: funciones del mod. Forzar: /dpbqte play @s sequence w+a+s+d 80 0 dke:none dke:none freeze
+DPB mod 1.0.31: /dpbqte (QTE propio, ver Qte para tipos, teclas y opciones). <pre> /dpbqte play &lt;jugadores&gt; &lt;tipo&gt; &lt;teclas&gt; &lt;ticks&gt; &lt;objetivo&gt; &lt;funcion_exito&gt; &lt;funcion_fallo&gt; [opciones] teclas: una ("w", mouse.left) o varias entre comillas o con + ("w,a,s,d" / w+a+s+d) objetivo: pulsaciones (mash) o ticks (hold); 0 = por defecto (10 / 40); en los demas tipos no se usa funciones: id de funcion o dke:none; opciones: freeze protect hard strict (separadas por espacios o comas) /dpbqte stop &lt;jugadores&gt; [fail] corta el QTE (con fail ejecuta la funcion de fallo) /dpbqte demo &lt;jugadores&gt; DPB mod 1.0.70: cadena de ejemplo hecha con QteSpec (secuencia, mash, hold) </pre> Ejecutor: funciones del mod. Forzar: /dpbqte play @s sequence w+a+s+d 80 0 dke:none dke:none freeze
 
 - `register`: DPB mod 1.0.31: registra /dpbqte / ejecutor: DragonPrimeBattle.onCommands / forzar: /dpbqte
+- `demo`: DPB mod 1.0.70: ejemplo de QteSpec: secuencia -> mash -> hold con titulos, textos y colores propios; dice el resultado en el chat del jugador / ejecutor: /dpbqte demo / forzar: /dpbqte demo @s
 
 ### QteKeyPayload
 
@@ -619,7 +641,18 @@ DPB mod 1.0.31: cliente -> servidor: teclas del QTE. down = mascara de Qte.KEYS 
 
 ### QtePayload
 
-DPB mod 1.0.31: servidor -> cliente: estado del QTE de este jugador, cada tick mientras dura y una vez al acabar (lo dibuja vfx.client.QteHud). state: 0 nada, 1 en curso, 2 superado, 3 fallado. keys = indices de Qte.KEYS en orden; step = tecla actual (SEQUENCE) o correcta (CHOICE); prog/target = progreso (MASH pulsaciones, HOLD ticks); left/total = ticks. Forzar: /dpbqte play @s mash w 60 12 dke:none dke:none
+DPB mod 1.0.31: servidor -> cliente: estado del QTE de este jugador, cada tick mientras dura y una vez al acabar (lo dibuja vfx.client.QteHud). state: 0 nada, 1 en curso, 2 superado, 3 fallado. keys = indices de Qte.KEYS en orden; step = tecla actual (SEQUENCE) o correcta (CHOICE); prog/target = progreso (MASH pulsaciones, HOLD ticks); left/total = ticks. DPB mod 1.0.70: + title / hint ("" = por defecto / nada) y color (-1 = por defecto) de QteSpec. Forzar: /dpbqte play @s mash w 60 12 dke:none dke:none
+
+### QteSpec
+
+DPB mod 1.0.70: receta de un QTE para codigo Java (sin funciones del jar de por medio). Se crea con una fabrica, se ajusta encadenando y se lanza con {@link #play}. Ejemplos: <pre> QteSpec.mash(12, 60, "w").freeze().title("¡SACA EL HACHA!").ok(p -> ...).fail(p -> ...).play(player); QteSpec.press(10, "mouse.left").hint("Bloquea la espada").color(0xFF4A4A).ok(p -> p.addTag("x")).play(player); QteSpec.sequence(50, "w", "a", "s", "d").then(QteSpec.hold(30, 60, "space")).ok(p -> ...).play(player); // cadena </pre> Fabricas: press(ticks, teclas) / mash(pulsaciones, ticks, teclas) / hold(ticks_mantener, ticks, teclas) / sequence(ticks, teclas) / choice(ticks, teclas). Teclas: nombres de Qte.KEYS (y sus alias). Ajustes: freeze, protect, strict, hard (tiempo x0,85 en dificil), title (titulo del HUD), hint (texto bajo la barra), color (color del titulo y del borde de las teclas, 0xRRGGBB), ok / fail (al acertar / fallar), onTick (cada tick con el progreso 0-100), cancelIf (si se cumple, se corta sin resultado), then (QTE siguiente al acertar; el ok de la cadena se ejecuta al acabar el ultimo, el fail en cuanto falle cualquiera), fn (funciones del jar como ok / fail). Ejecutor: codigo Java del servidor (y /dpbqte play por debajo). Forzar: /dpbqte play @s mash w 60 12 dke:none dke:none
+
+- `press`: DPB mod 1.0.70: fabricas de cada tipo / ejecutor: codigo Java / forzar: ver ejemplos de la cabecera
+- `raw`: DPB mod 1.0.70: receta con indices de tecla ya resueltos (la usa /dpbqte) / ejecutor: QteCommand / forzar: /dpbqte play
+- `then`: DPB mod 1.0.70: encadena otro QTE al acertar este (se puede repetir: a.then(b).then(c)) / ejecutor: codigo Java / forzar: -
+- `fn`: DPB mod 1.0.70: funciones del jar como resultado (dke:none o null = nada) / ejecutor: codigo Java, /dpbqte / forzar: /dpbqte play
+- `play`: DPB mod 1.0.70: lanza el QTE (reemplaza sin resultado el que tuviera el jugador) / ejecutor: codigo Java / forzar: -
+- `run`: DPB mod 1.0.70: accion que ejecuta una funcion del jar como el jugador, en su posicion / ejecutor: QteSpec.fn / forzar: -
 
 ## dpb.vfx
 
@@ -1268,13 +1301,13 @@ DPB mod 1.0.5: proyectiles pixelados de los blazes de Crystal Raid (estilo de la
 
 ### QteHud
 
-DPB mod 1.0.31: QTE en el cliente. Recibe el estado del servidor (QtePayload), lee las teclas del jugador segun sus controles (adelante, izquierda, atras, derecha, saltar, agacharse, atacar, usar) y las manda (QteKeyPayload); los clics del raton que pide el QTE se consumen (no pegan ni usan objetos). Dibuja en el centro-abajo: titulo, teclas (pulsan al tocarlas; en secuencia las hechas en verde y la actual brillando; hold se llena), contador de mash, barra de tiempo y el resultado (verde que crece / rojo que tiembla) con sonidos propios. Ejecutor: cliente. Forzar: /dpbqte play @s mash w 60 12 dke:none dke:none
+DPB mod 1.0.31: QTE en el cliente. Recibe el estado del servidor (QtePayload), lee las teclas del jugador segun sus controles (adelante, izquierda, atras, derecha, saltar, agacharse, atacar, usar) y las manda (QteKeyPayload); los clics del raton que pide el QTE se consumen (no pegan ni usan objetos). Dibuja en el centro-abajo: titulo, teclas (pulsan al tocarlas; en secuencia las hechas en verde y la actual brillando; hold se llena), contador de mash, barra de tiempo y el resultado (verde que crece / rojo que tiembla) con sonidos propios. DPB mod 1.0.70: titulo, texto bajo la barra (hint) y color propios de QteSpec. Ejecutor: cliente. Forzar: /dpbqte play @s mash w 60 12 dke:none dke:none
 
 - `init`: DPB mod 1.0.31: se apunta al repartidor y a las entradas / ejecutor: DragonPrimeBattle (cliente) / forzar: arrancar el cliente
 - `handle`: DPB mod 1.0.31: estado del servidor; al empezar suena y lee las teclas ya pulsadas; al acabar, sonido y animacion / ejecutor: cliente (red) / forzar: /dpbqte play
 - `onKey`: DPB mod 1.0.31: tecla del teclado durante un QTE / ejecutor: cliente (InputEvent.Key) / forzar: pulsar W en /dpbqte play
 - `onMouse`: DPB mod 1.0.31: clic durante un QTE; si el QTE usa ese boton, se consume / ejecutor: cliente (InputEvent.MouseButton.Pre) / forzar: clic en /dpbqte play @s press mouse.left 40 0 dke:none dke:none
-- `onGui`: DPB mod 1.0.31: dibujo del QTE / ejecutor: cliente (RenderGuiEvent.Post) / forzar: /dpbqte play
+- `onGui`: DPB mod 1.0.70: dibujo del QTE (+ titulo/hint/color de QteSpec) / ejecutor: cliente (RenderGuiEvent.Post) / forzar: /dpbqte play
 - `mouse`: raton de 10x16 con el boton pedido encendido
 
 ### RaidFx

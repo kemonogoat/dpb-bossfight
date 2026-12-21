@@ -85,6 +85,11 @@ public final class DpbCommand {
                                 .executes(c -> { Garden.damage(end(c), IntegerArgumentType.getInteger(c, "level")); return 1; })))
                         .then(Commands.literal("reset").executes(c -> { IslandService.reset(end(c)); return 1; })))
                 .then(Commands.literal("summon").executes(c -> { IslandService.summon(end(c)); return 1; }))
+                // DPB mod 1.0.70: /dpbhook ebq axe|slash|throw: QTE de ENDER BLADE en Java (dpb.qte.EnderBladeQte; ejecutor: el hacha) / forzar: /dpb attack ender
+                .then(Commands.literal("ebq")
+                        .then(Commands.literal("axe").executes(c -> dpb.qte.EnderBladeQte.axe(c.getSource().getEntity())))
+                        .then(Commands.literal("slash").executes(c -> dpb.qte.EnderBladeQte.slash(c.getSource().getEntity())))
+                        .then(Commands.literal("throw").executes(c -> dpb.qte.EnderBladeQte.throwAxe(c.getSource().getEntity()))))
                 // DPB mod 1.0.45: + rain|tornado|axe|support (RANDOM RAIN, TORNADO HOLD, BUMERANXE, LITTLE SUPPORT)
                 // DPB mod 1.0.20: /dpbhook chest eye|feye|laser|spikes (1.0.21: swords -> spikes): el cofre de ender de la raid ataca ya (dpb.island.RaidChest.force; 0 si no hay cofre o esta invocando)
                 .then(Commands.literal("chest").then(Commands.argument("attack", StringArgumentType.word())

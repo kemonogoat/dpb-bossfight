@@ -11,4 +11,6 @@ scoreboard players add $qn dke.ebqi 1
 summon minecraft:text_display ~ ~3.2 ~ {text:'{"text":"CLICK DERECHO!","color":"red","bold":true}',billboard:"center",see_through:1b,background:0,shadow:1b,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],scale:[1.6f,1.6f,1.6f],translation:[0f,0f,0f]},brightness:{sky:15,block:15},Tags:["dke.ebq.txt","dke.ebq.new"]}
 summon minecraft:interaction ~ ~ ~ {width:2.5f,height:3.0f,response:1b,Tags:["dke.ebq.int","dke.ebq.new"]}
 scoreboard players operation @e[tag=dke.ebq.new] dke.ebqi = $qn dke.ebqi
+# DPB mod 1.0.70: el hacha clavada se apunta en Java (dpb.qte.EnderBladeQte: parpadeo, vida y clic derecho) / ejecutor: marcador C / forzar: /dpb attack ender
+execute as @e[type=minecraft:item_display,tag=dke.ebq.new] run dpbhook ebq axe
 tag @e[tag=dke.ebq.new] remove dke.ebq.new

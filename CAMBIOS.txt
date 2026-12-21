@@ -1,5 +1,10 @@
-Dragon Prime Battle - DPB mod 1.0.69 (1.21.1 NeoForge)
+Dragon Prime Battle - DPB mod 1.0.70 (1.21.1 NeoForge)
 LOG DE CAMBIOS (ultimos 5)
+
+[DPB mod 1.0.70]
+- QTE en Java: nueva receta QteSpec para crear QTE desde el codigo del mod sin funciones de por medio: press/mash/hold/sequence/choice, freeze/protect/strict/hard, titulo, texto bajo la barra y color propios en el HUD, acciones al acertar/fallar, aviso de progreso cada tick, cancelacion por condicion y cadenas de QTE (al acertar uno empieza el siguiente). /dpbqte sigue igual por encima.
+- /dpbqte demo <jugadores>: cadena de ejemplo (secuencia, mash y hold con titulos y colores propios).
+- ENDER BLADE: toda la logica del QTE del hacha pasa a Java (dpb.qte.EnderBladeQte): clic derecho al hacha, ventana de 4 s, W 12 veces, reintento, castigo, bloqueo del tajo y lanzamiento del hacha. Mismos tiempos y reglas que antes; borradas 12 funciones ebl/q_*.
 
 [DPB mod 1.0.69]
 - Documentacion: docs/DOCS.md (arquitectura, flujo de la pelea, sistemas, comandos, scoreboards, compilar y medir), docs/ATAQUES.md (todos los ataques: nombre, fase, id, como forzarlo y que hacen), docs/FUNCIONES.md (cada funcion: que hace, quien la llama y a quien llama) y docs/JAVA.md (cada clase Java). Se regeneran con tools/gen_attacks.py y tools/gen_docs.py.
@@ -16,6 +21,3 @@ LOG DE CAMBIOS (ultimos 5)
 [DPB mod 1.0.66]
 - Los laseres que orbitan el dragon (34 LASER) dejan el aura de fuego morado de los rayos de la jaula donde tocan el suelo, siguiendo su giro.
 - Textura del aura con menos pixeles (32x32, mechones mas gruesos) y bloom: capa suavizada mas alta y ancha detras y resplandor del suelo mas fuerte.
-
-[DPB mod 1.0.65]
-- Aura de rastro de los rayos de la jaula: textura nueva de mechones de llama finos y curvos (estilo "rastro referencia.png", pixelada y animada), en 3 capas con distinta opacidad, alto y desfase, y resplandor suave del color del laser. Rastro mas corto (28 -> 20).

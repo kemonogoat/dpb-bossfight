@@ -25,6 +25,7 @@ import java.util.Arrays;
  *     objetivo: pulsaciones (mash) o ticks (hold); 0 = por defecto (10 / 40); en los demas tipos no se usa
  *     funciones: id de funcion o dke:none; opciones: freeze protect hard strict (separadas por espacios o comas)
  * /dpbqte stop &lt;jugadores&gt; [fail]     corta el QTE (con fail ejecuta la funcion de fallo)
+ * /dpbqte demo &lt;jugadores&gt;             DPB mod 1.0.70: cadena de ejemplo hecha con QteSpec (secuencia, mash, hold)
  * </pre>
  * Ejecutor: funciones del mod. Forzar: /dpbqte play @s sequence w+a+s+d 80 0 dke:none dke:none freeze
  */
@@ -47,6 +48,7 @@ public final class QteCommand {
                     .executes(c -> play(c, ""))
                     .then(Commands.argument("opts", StringArgumentType.greedyString())
                         .executes(c -> play(c, StringArgumentType.getString(c, "opts"))))))))))))
+            .then(Commands.literal("demo").then(Commands.argument("targets", EntityArgument.players()).executes(QteCommand::demo)))
             .then(Commands.literal("stop").then(Commands.argument("targets", EntityArgument.players())
                 .executes(c -> stop(c, false))
                 .then(Commands.literal("fail").executes(c -> stop(c, true))))));
@@ -73,6 +75,22 @@ public final class QteCommand {
         int ticks = IntegerArgumentType.getInteger(c, "ticks"), target = IntegerArgumentType.getInteger(c, "target");
         int n = 0;
         for (ServerPlayer p : EntityArgument.getPlayers(c, "targets")) { Qte.start(p, type, keys, ticks, target, ok, fail, flags, hard); n++; }
+        return n;
+    }
+
+    // DPB mod 1.0.70: ejemplo de QteSpec: secuencia -> mash -> hold con titulos, textos y colores propios; dice el resultado en el
+    // chat del jugador / ejecutor: /dpbqte demo / forzar: /dpbqte demo @s
+    private static int demo(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+        int n = 0;
+        for (ServerPlayer p : EntityArgument.getPlayers(c, "targets")) {
+            QteSpec.sequence(60, "w", "a", "s", "d").title("¡ESQUIVA!").hint("W A S D en orden").color(0x5CC8FF)
+                    .then(QteSpec.mash(10, 50, "a", "d").title("¡FORCEJEA!").hint("Alterna A y D").color(0xFF8A3C))
+                    .then(QteSpec.hold(30, 70, "space").title("¡AGUANTA!").hint("Manten SPACE").color(0xB04CFF).protect())
+                    .ok(q -> q.sendSystemMessage(Component.literal("QTE demo: superado")))
+                    .fail(q -> q.sendSystemMessage(Component.literal("QTE demo: fallado")))
+                    .play(p);
+            n++;
+        }
         return n;
     }
 
